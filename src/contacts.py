@@ -99,3 +99,15 @@ if __name__ == "__main__":
 
         print(f"Pievienots: {name} ({phone})")
         # izdrukā apstiprinājumu lietotājam
+
+        # ======================
+        # Kontaktu attēlošana (list)
+        # ======================
+
+    elif command == "list":
+        contacts = load_contacts()
+        # ielādē visus kontaktus
+
+        for contact in contacts:
+            print(contact)
+        # izdrukā katru kontaktu
