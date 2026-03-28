@@ -1,3 +1,24 @@
+# ======================
+# Programmas lietošana
+# ======================
+
+# Komandu piemēri:
+
+# python contacts.py add "Anna Bērziņa" "+371 26123456"
+# python contacts.py add "Jānis Kalniņš" "+371 29876543"
+
+# python contacts.py list
+
+# python contacts.py search Anna
+# python contacts.py search ber
+
+# Apraksts:
+# - add    → pievieno jaunu kontaktu
+# - list   → parāda visus kontaktus
+# - search → meklē kontaktus pēc vārda
+
+# Dati tiek saglabāti failā: contacts.json
+
 # CLI rīks kontaktu pievienošanai, meklēšanai un saglabāšanai JSON failā
 
 # Toolbox darbam ar JSON (lasīt/rakstīt datus failā)
@@ -11,7 +32,6 @@ import os
 
 # Faila nosaukums, kurā glabāsies kontakti
 CONTACTS_FILE = "contacts.json"
-
 
 # ======================
 # Datu ielāde (read)
@@ -57,6 +77,7 @@ def save_contacts(contacts):
         # f → fails, kur saglabāt
         # indent=2 → skaistāks, salasāms formāts
         # ensure_ascii=False → saglabā latviešu burtus pareizi
+
 # ======================
 # Teksta normalizācija
 # ======================
@@ -206,3 +227,5 @@ if __name__ == "__main__":
 
                 print(f"Vārds: {contact['name']}, Telefons: {contact['phone']}")
                 # izdrukā katru
+    else:
+        print("Nezināma komanda")
