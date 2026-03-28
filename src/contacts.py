@@ -12,27 +12,29 @@ import os
 # Faila nosaukums, kurā glabāsies kontakti
 CONTACTS_FILE = "contacts.json"
 
+
 # ======================
 # Datu ielāde (read)
 # ======================
 
-def load_contacts():  
+def load_contacts():
     # definē funkciju, kas ielādēs kontaktus no faila
 
-    if not os.path.exists(CONTACTS_FILE):  
+    if not os.path.exists(CONTACTS_FILE):
         # pārbauda: vai fails "contacts.json" eksistē?
 
-        return []  
+        return []
         # ja fails neeksistē → atgriež tukšu sarakstu (nav kontaktu)
 
-    with open(CONTACTS_FILE, "r", encoding="utf-8") as f:  
+    with open(CONTACTS_FILE, "r", encoding="utf-8") as f:
         # atver failu lasīšanai ("r" = read režīms)
         # encoding="utf-8" ļauj strādāt ar latviešu burtiem
         # "as f" → failu sauksim par f
 
-        return json.load(f)  
+        return json.load(f)
         # nolasa JSON failu un pārvērš to Python datu struktūrā (list/dict)
         # atgriež šo rezultātu
+
 
 # ======================
 # Datu saglabāšana (write)
@@ -55,3 +57,45 @@ def save_contacts(contacts):
         # f → fails, kur saglabāt
         # indent=2 → skaistāks, salasāms formāts
         # ensure_ascii=False → saglabā latviešu burtus pareizi
+
+
+# Programmas izpildes sākums — nolasa komandu un izpilda attiecīgo darbību
+
+if __name__ == "__main__":
+    # pārbauda: vai lietotājs vispār ievadīja komandu
+    if len(sys.argv) < 2:
+        print("Nav ievadīta komanda")
+        sys.exit()
+
+    command = sys.argv[1]
+    # paņem 2. argumentu — komandu (piemēram, add)
+
+    if command == "add":
+        # pārbauda: vai add komandai ir pietiekami argumentu
+        if len(sys.argv) < 4:
+            print("Lietošana: add <vārds> <telefons>")
+            sys.exit()
+
+        name = sys.argv[2]
+        # paņem 3. argumentu (vārdu)
+
+        phone = sys.argv[3]
+        # paņem 4. argumentu (telefona numuru)
+
+        contacts = load_contacts()
+        # ielādē visus esošos kontaktus no faila
+
+        new_contact = {
+            "name": name,
+            "phone": phone
+        }
+        # izveido jaunu kontaktu kā dictionary (vārds + telefons)
+
+        contacts.append(new_contact)
+        # pievieno jauno kontaktu sarakstam
+
+        save_contacts(contacts)
+        # saglabā visu sarakstu atpakaļ JSON failā
+
+        print(f"Pievienots: {name} ({phone})")
+        # izdrukā apstiprinājumu lietotājam
