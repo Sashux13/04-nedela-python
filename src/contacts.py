@@ -57,7 +57,33 @@ def save_contacts(contacts):
         # f → fails, kur saglabāt
         # indent=2 → skaistāks, salasāms formāts
         # ensure_ascii=False → saglabā latviešu burtus pareizi
+# ======================
+# Teksta normalizācija
+# ======================
 
+def normalize(text):
+    # definē funkciju, kas "vienkāršo" tekstu (noņem garumzīmes un mīkstinājumus)
+
+    replacements = {
+        # vārdnīca (dict), kas nosaka, kā aizvietot latviešu burtus
+        "ā": "a", "ē": "e", "ī": "i", "ū": "u",
+        "č": "c", "š": "s", "ž": "z", "ģ": "g", "ķ": "k", "ļ": "l", "ņ": "n"
+    }
+
+    text = text.lower()
+    # pārvērš visu tekstu par mazajiem burtiem
+    # piemēram: "Jānis" → "jānis"
+
+    for latvian, simple in replacements.items():
+        # iziet cauri katram vārdnīcas pārim:
+        # latvian = "ā", simple = "a" utt.
+
+        text = text.replace(latvian, simple)
+        # aizvieto visus konkrētā burta gadījumus tekstā
+        # piemēram: "jānis" → "janis"
+
+    return text
+    # atgriež jau pārveidoto (normalizēto) tekstu
 
 # Programmas izpildes sākums — nolasa komandu un izpilda attiecīgo darbību
 
@@ -100,14 +126,83 @@ if __name__ == "__main__":
         print(f"Pievienots: {name} ({phone})")
         # izdrukā apstiprinājumu lietotājam
 
-        # ======================
-        # Kontaktu attēlošana (list)
-        # ======================
+# ======================
+# Kontaktu attēlošana (list)
+# ======================
 
     elif command == "list":
+        # pārbauda: vai lietotājs ievadīja komandu "list"
+
+        contacts = load_contacts()
+        # ielādē visus kontaktus no JSON faila
+
+        for contact in contacts:
+            # iziet cauri katram kontaktam sarakstā
+
+            print(f"Vārds: {contact['name']}, Telefons: {contact['phone']}")
+            # izdrukā katru kontaktu
+
+    # ======================
+    # Kontaktu meklēšana (search)
+    # ======================
+
+    elif command == "search":
+        # pārbauda: vai lietotājs ievadīja komandu "search"
+
+        if len(sys.argv) < 3:
+            # pārbauda: vai ir ievadīts meklējamais teksts
+
+            print("Lietošana: search <teksts>")
+            # izdrukā pareizo lietošanas piemēru
+
+            sys.exit()
+            # pārtrauc programmas izpildi
+
+        search_term = sys.argv[2]
+        # paņem meklējamo tekstu
+
         contacts = load_contacts()
         # ielādē visus kontaktus
 
+        found = []
+        # izveido tukšu sarakstu, kurā glabāsim atrastos kontaktus
+
         for contact in contacts:
-            print(contact)
-        # izdrukā katru kontaktu
+            # iziet cauri katram kontaktam
+
+            if normalize(search_term) in normalize(contact["name"]):
+                # pārbauda: vai meklējamais teksts ir kontaktā
+
+                found.append(contact)
+                # ja atbilst → pievieno sarakstam "found"
+
+        # ======================
+        # Rezultātu izvadīšana
+        # ======================
+
+        if len(found) == 0:
+            # ja saraksts ir tukšs (nekas nav atrasts)
+
+            print("Kontakti netika atrasti")
+            # izdrukā ziņu lietotājam
+
+        elif len(found) == 1:
+            # ja atrasts tieši viens kontakts
+
+            print("Atrasts 1 kontakts:")
+            # izdrukā virsrakstu
+
+            print(f"Vārds: {found[0]['name']}, Telefons: {found[0]['phone']}")
+            # izdrukā vienīgo kontaktu (pirmais elements sarakstā)
+
+        else:
+            # ja atrasti vairāki kontakti
+
+            print(f"Atrasti {len(found)} kontakti:")
+            # izdrukā cik kopā atrasti
+
+            for contact in found:
+                # iziet cauri atrastajiem kontaktiem
+
+                print(f"Vārds: {contact['name']}, Telefons: {contact['phone']}")
+                # izdrukā katru
