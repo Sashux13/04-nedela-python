@@ -37,3 +37,25 @@ def load_list():
         return json.load(f)
         # nolasa JSON failu un pārvērš to Python datu struktūrā (list/dict)
         # šajā gadījumā tas būs saraksts ar produktiem
+
+# ======================
+# Datu saglabāšana (write)
+# ======================
+
+def save_list(items):
+    # definē funkciju, kas saglabā produktu sarakstu JSON failā
+    # items = saraksts ar produktiem (list[dict])
+
+    with open(SHOPPING_FILE, "w", encoding="utf-8") as f:
+        # atver failu rakstīšanai ("w" = write režīms)
+        # ja fails neeksistē → tas tiks izveidots
+        # ja eksistē → tas tiks pārrakstīts
+        # encoding="utf-8" ļauj izmantot latviešu burtus
+        # "as f" → failu saucam par f
+
+        json.dump(items, f, indent=2, ensure_ascii=False)
+        # saglabā produktu sarakstu JSON formātā failā
+        # items → dati, ko saglabāt
+        # f → fails, kur saglabāt
+        # indent=2 → skaistāks, salasāms formāts
+        # ensure_ascii=False → saglabā latviešu burtus pareizi
