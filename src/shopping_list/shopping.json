@@ -1,0 +1,12 @@
+[
+  {
+    "name": "Maize",
+    "price": 1.2,
+    "quantity": 3
+  },
+  {
+    "name": "Piens",
+    "price": 1.5,
+    "quantity": 2
+  }
+]

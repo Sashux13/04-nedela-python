@@ -8,6 +8,9 @@ import sys
 # Importējam funkcijas no storage.py (datu ielāde un saglabāšana)
 from storage import load_list, save_list
 
+from utils import calc_line_total, calc_grand_total, count_units
+# importējam palīgfunkcijas no utils.py, lai neveiktu aprēķinus šajā failā
+
 
 # ======================
 # Programmas sākums (CLI)
@@ -112,8 +115,8 @@ if __name__ == "__main__":
         for index, item in enumerate(items, start=1):
             # iziet cauri katram produktam un pievieno kārtas numuru
 
-            line_total = item["price"] * item["quantity"]
-            # izrēķina viena produkta kopējo summu
+            line_total = calc_line_total(item)
+            # izsauc funkciju no utils.py, kas aprēķina viena produkta kopējo cenu
 
             print(f"{index}. {item['name']} × {item['quantity']} — {item['price']:.2f} EUR/gab. — {line_total:.2f} EUR")
             # izdrukā produkta numuru, nosaukumu, daudzumu, cenu par gabalu un rindas summu
@@ -140,17 +143,14 @@ if __name__ == "__main__":
             sys.exit()
             # pārtrauc programmu
 
-        total = 0  # kopējā summa EUR
-        units = 0  # kopējais vienību skaits
-        count = len(items)  # produktu skaits sarakstā
+        total = calc_grand_total(items)
+        # aprēķina visu produktu kopējo summu
 
-        for item in items:
-            
-            total += item["price"] * item["quantity"]
-            # pieskaita katra produkta kopējo cenu (cena * daudzums)
+        units = count_units(items)
+        # saskaita kopējo vienību skaitu
 
-            units += item["quantity"]
-            # pieskaita kopējo vienību skaitu
+        count = len(items)
+        # nosaka produktu skaitu
 
         print(f"\n\033[1mKopā:\033[0m {total:.2f} EUR ({units} vienības, {count} produkti)\n")
         # izvada kopsavilkumu
