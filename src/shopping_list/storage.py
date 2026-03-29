@@ -59,3 +59,60 @@ def save_list(items):
         # f → fails, kur saglabāt
         # indent=2 → skaistāks, salasāms formāts
         # ensure_ascii=False → saglabā latviešu burtus pareizi
+
+# ======================
+# Cenu datubāze (prices.json)
+# ======================
+
+# Faila nosaukums, kurā glabāsies produktu cenas
+PRICES_FILE = "prices.json"
+
+
+def load_prices():
+    # definē funkciju, kas ielādē cenu datubāzi no JSON faila
+
+    if not os.path.exists(PRICES_FILE):
+        # pārbauda: vai fails "prices.json" eksistē?
+
+        return {}
+        # ja fails neeksistē → atgriež tukšu vārdnīcu
+
+    with open(PRICES_FILE, "r", encoding="utf-8") as f:
+        # atver failu lasīšanai
+
+        return json.load(f)
+        # nolasa cenas no JSON faila un atgriež kā vārdnīcu
+
+
+def save_prices(prices):
+    # definē funkciju, kas saglabā cenu vārdnīcu JSON failā
+    # prices = dict ar produktu nosaukumiem un cenām
+
+    with open(PRICES_FILE, "w", encoding="utf-8") as f:
+        # atver failu rakstīšanai
+
+        json.dump(prices, f, indent=2, ensure_ascii=False)
+        # saglabā cenu vārdnīcu JSON formātā
+
+
+def get_price(name):
+    # atgriež produkta cenu vai None, ja cena nav atrasta
+
+    prices = load_prices()
+    # ielādē visu cenu datubāzi
+
+    return prices.get(name)
+    # mēģina atrast cenu pēc produkta nosaukuma
+
+
+def set_price(name, price):
+    # saglabā vai atjaunina produkta cenu datubāzē
+
+    prices = load_prices()
+    # ielādē esošās cenas
+
+    prices[name] = price
+    # saglabā vai atjaunina konkrētā produkta cenu
+
+    save_prices(prices)
+    # saglabā atjaunoto cenu datubāzi

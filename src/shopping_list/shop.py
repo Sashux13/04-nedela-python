@@ -5,8 +5,8 @@
 # Toolbox darbam ar komandrindas argumentiem (sys.argv)
 import sys
 
-# Importējam funkcijas no storage.py (datu ielāde un saglabāšana)
-from storage import load_list, save_list
+from storage import load_list, save_list, get_price, set_price
+# importējam iepirkumu saraksta un cenu datubāzes funkcijas
 
 from utils import calc_line_total, calc_grand_total, count_units
 # importējam palīgfunkcijas no utils.py, lai neveiktu aprēķinus šajā failā
@@ -38,58 +38,111 @@ if __name__ == "__main__":
     if command == "add":
         # pārbauda: vai komanda ir "add"
 
-        if len(sys.argv) < 5:
-            # pārbauda: vai pietiek argumentu (nosaukums + cena)
+        if len(sys.argv) < 4:
+            # pārbauda: vai pietiek argumentu (nosaukums + daudzums)
 
-            print("Lietošana: add <nosaukums> <daudzums> <cena>")
-            # parāda pareizo lietošanu
-
+            print("Lietošana: add <nosaukums> <daudzums>")
             sys.exit()
-            # pārtrauc programmu
 
-        name = sys.argv[2]
-        # paņem produkta nosaukumu
+        name = sys.argv[2].strip().capitalize()
+        # produkta nosaukums
 
         try:
-            # mēģina pārvērst ievadīto cenu par skaitli
-
             quantity = int(sys.argv[3])
-            # paņem daudzumu un pārvērš par veselu skaitli
-
-            price = float(sys.argv[4].replace(",", "."))
-            # paņem cenu un pārvērš par skaitli
+            # daudzums
 
         except ValueError:
-            # ja ievadītais daudzums vai cena nav derīgs skaitlis
-
-            print("Daudzums vai cena nav derīgs skaitlis")
-            # izdrukā kļūdas paziņojumu
-
+            print("Daudzums nav derīgs skaitlis")
             sys.exit()
-            # pārtrauc programmu
+
+        if quantity <= 0:
+            # pārbauda: vai daudzums ir pozitīvs
+
+            print("Daudzumam jābūt lielākam par 0")
+            sys.exit()
+
+        saved_price = get_price(name)
+        # mēģina atrast iepriekš saglabātu cenu
+
+        if saved_price is not None:
+            # ja cena ir atrasta datubāzē
+
+            print(f"\nAtrasta cena: {saved_price:.2f} EUR/gab.\n")
+            # parāda atrasto cenu
+
+            choice = input("[A]kceptēt / [M]ainīt? > ").strip().lower()
+            # nolasa lietotāja izvēli
+
+            if choice == "a":
+                # ja lietotājs akceptē cenu
+
+                price = saved_price
+                # izmanto saglabāto cenu
+
+            elif choice == "m":
+                # ja lietotājs grib mainīt cenu
+
+                try:
+                    price = float(input("Jaunā cena: > ").replace(",", "."))
+                    # nolasa jauno cenu
+
+                except ValueError:
+                    print("Cena nav derīgs skaitlis")
+                    sys.exit()
+
+                if price <= 0:
+                    print("Cenai jābūt lielākai par 0")
+                    sys.exit()
+
+                set_price(name, price)
+                # saglabā jauno cenu
+
+            else:
+                print("Nezināma izvēle")
+                sys.exit()
+
+        else:
+            # ja cena nav atrasta datubāzē
+
+            print("\nCena nav zināma.\n")
+            # izdrukā ziņu lietotājam
+
+            try:
+                price = float(input("Ievadi cenu: > ").replace(",", "."))
+                # nolasa cenu no lietotāja
+
+            except ValueError:
+                print("Cena nav derīgs skaitlis")
+                sys.exit()
+
+            if price <= 0:
+                print("Cenai jābūt lielākai par 0")
+                sys.exit()
+
+            set_price(name, price)
+            # saglabā jauno cenu datubāzē
 
         items = load_list()
-        # ielādē esošo iepirkumu sarakstu no faila
+        # ielādē esošo sarakstu
 
         new_item = {
             "name": name,
             "price": price,
             "quantity": quantity
         }
-        # izveido jaunu produktu kā dictionary
+        # izveido jaunu produktu
 
         items.append(new_item)
-        # pievieno produktu sarakstam
+        # pievieno sarakstam
 
         save_list(items)
-        # saglabā visu sarakstu JSON failā
+        # saglabā sarakstu
 
-        total_price = price * quantity
-        # izrēķina kopējo cenu (cena * daudzums)
+        total_price = calc_line_total(new_item)
+        # aprēķina kopējo cenu
 
         print(f"\n✓ \033[1mPievienots:\033[0m {name} × {quantity} ({price:.2f} EUR/gab.) = {total_price:.2f} EUR\n")
-        # izvada paziņojumu
-
+            
 # ======================
 # Saraksta attēlošana (list)
 # ======================

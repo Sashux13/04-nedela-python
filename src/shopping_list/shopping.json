@@ -2,11 +2,26 @@
   {
     "name": "Maize",
     "price": 1.2,
-    "quantity": 3
+    "quantity": 2
   },
   {
     "name": "Piens",
     "price": 1.5,
+    "quantity": 1
+  },
+  {
+    "name": "Sviests",
+    "price": 2.3,
+    "quantity": 3
+  },
+  {
+    "name": "Maize",
+    "price": 1.35,
+    "quantity": 2
+  },
+  {
+    "name": "Maize",
+    "price": 1.35,
     "quantity": 2
   }
 ]
